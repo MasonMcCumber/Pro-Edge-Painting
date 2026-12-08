@@ -1,4 +1,5 @@
 // Leads go to our own /api/lead function (api/lead.js), which saves them into Professional Edge Painting's GoHighLevel.
+// The funnel posts once, after the questions, with stage "complete" (contact and answers together).
 
 export type Answers = {
   service_needed?: string;
@@ -12,7 +13,7 @@ export interface LeadPayload {
   postal_code: string;
   email?: string;
   answers: Answers;
-  stage: 'lead' | 'complete';
+  stage: 'lead' | 'complete'; // the page only sends 'complete'; 'lead' is the contact-only shape the server still accepts
   offer: string;
   tracking: Record<string, string>;
   page_url: string;

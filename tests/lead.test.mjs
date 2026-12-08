@@ -1,6 +1,6 @@
 // Run: node tests/lead.test.mjs
 import assert from 'node:assert/strict';
-import { normalizePhone, buildContact, cleanOffer, tagsFor, noteFor, webhookBody } from '../api/lead.js';
+import { normalizePhone, buildContact, cleanOffer, tagsFor, noteFor, webhookBody, validEmail } from '../api/lead.js';
 
 assert.equal(normalizePhone('(979) 555-0123'), '+19795550123');
 assert.equal(normalizePhone('1-979-555-0123'), '+19795550123');
@@ -8,6 +8,11 @@ assert.equal(normalizePhone('555-0123'), '');
 
 assert.equal(buildContact({ phone: '123' }, 'L').error, 'A valid phone number is required');
 assert.equal(buildContact({ phone: '9795550123', email: 'nope' }, 'L').error, 'Please enter a valid email');
+// Free inboxes are real addresses. Do not reject them.
+for (const email of ['homeowner@gmail.com', 'homeowner@yahoo.com', 'homeowner@outlook.com', 'homeowner@icloud.com']) {
+  assert.equal(validEmail(email), true);
+  assert.equal(buildContact({ phone: '9795550123', email, stage: 'complete', full_name: 'Ann' }, 'LOC').contact.email, email);
+}
 
 const { contact, answers, offer, tracking } = buildContact(
   {

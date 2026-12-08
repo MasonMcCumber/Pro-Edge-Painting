@@ -5,10 +5,11 @@ import { track } from '@/lib/pixel';
 import { BUSINESS_PHONE, PHONE_PLACEHOLDER } from '@/lib/config';
 
 // Same no-button flow as the M&M funnel:
-// 1. Name, phone, ZIP. Once all three are valid the lead is saved to GoHighLevel and the questions start
-//    (after a short typing pause, on Enter/"Next", or right away on autofill).
-// 2. Three questions. Tapping an answer saves it and moves on.
-// 3. Email (moves on once valid, or Skip). Nobody is disqualified.
+// 1. Three questions. Tapping an answer moves on. Nothing is saved yet.
+// 2. Name, phone, ZIP. Once all three are valid, move on to email
+//    (after a short typing pause, on Enter, or right away on autofill).
+// 3. Email (moves on once valid, or Skip). That one submit saves contact and answers together.
+// Nobody is disqualified. Every answer reaches the contact step.
 
 type Question = { key: keyof Answers; title: string; options: string[] };
 
@@ -27,7 +28,8 @@ const QUESTIONS: Question[] = [
   { key: 'homeowner', title: 'Are you the homeowner?', options: ['Yes', 'No'] },
 ];
 
-const EMAIL_STEP = QUESTIONS.length + 1;
+const CONTACT_STEP = QUESTIONS.length;
+const EMAIL_STEP = CONTACT_STEP + 1;
 const DONE_STEP = EMAIL_STEP + 1;
 const IDLE_MS = 1500; // pause after the last keystroke before moving on
 
@@ -46,13 +48,13 @@ const VALID: Record<ContactKey, (v: string) => boolean> = {
 const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim());
 
 const InstantForm = forwardRef<HTMLDivElement, { offer: string }>(function InstantForm({ offer }, ref) {
-  const [step, setStep] = useState(0); // 0 = contact, 1..3 = questions, 4 = email, 5 = done
+  const [step, setStep] = useState(0); // 0..2 = questions, 3 = contact, 4 = email, 5 = done
   const [contact, setContact] = useState<Record<ContactKey, string>>({ full_name: '', phone: '', postal_code: '' });
   const [answers, setAnswers] = useState<Answers>({});
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState<Partial<Record<ContactKey | 'email', boolean>>>({});
   const honeypot = useRef<HTMLInputElement>(null);
-  const savedContact = useRef(''); // contact as last saved, so Back doesn't bounce them forward again
+  const savedContact = useRef(''); // contact as last passed, so Back doesn't bounce them forward again
   const tracking = useRef(readTracking());
   const finishing = useRef(false);
 
@@ -61,32 +63,31 @@ const InstantForm = forwardRef<HTMLDivElement, { offer: string }>(function Insta
   const changed = contactKey !== savedContact.current;
   const pct = Math.round((step / DONE_STEP) * 100);
 
-  function save(stage: 'lead' | 'complete', a: Answers, mail = '') {
-    return captureLead({ ...contact, email: mail, answers: a, stage, offer, tracking: tracking.current, page_url: window.location.href, company_fax: honeypot.current?.value ?? '' });
+  function save(mail = '') {
+    // One capture, at submit: contact and the answers they just gave. Same payload as the old "complete" stage.
+    return captureLead({ ...contact, email: mail, answers, stage: 'complete', offer, tracking: tracking.current, page_url: window.location.href, company_fax: honeypot.current?.value ?? '' });
   }
 
-  function startQuestions() {
-    if (step !== 0) return;
-    if (changed) {
-      if (!savedContact.current) track('Lead');
-      savedContact.current = contactKey;
-      save('lead', {}).catch(() => {}); // capture 1: contact only. Capture 2 (answers) happens at the end.
-    }
-    setStep(1);
+  function continueFromContact() {
+    if (step !== CONTACT_STEP || !allValid) return;
+    if (changed) savedContact.current = contactKey;
+    setStep(EMAIL_STEP);
   }
 
   async function finish(mail: string) {
     if (step !== EMAIL_STEP || finishing.current) return;
+    if (!allValid) return;
     finishing.current = true; // double tap / Enter + timer can't send it twice
     setStep(DONE_STEP);
-    await save('complete', answers, mail).catch(() => {}); // never dead-end on a failed save
+    track('Lead'); // only once contact info is actually submitted
+    await save(mail).catch(() => {}); // never dead-end on a failed save
     track('CompleteRegistration');
   }
 
   // Auto-advance once name, phone and ZIP are all valid and they've stopped typing.
   useEffect(() => {
-    if (step !== 0 || !allValid || !changed) return;
-    const t = window.setTimeout(startQuestions, IDLE_MS);
+    if (step !== CONTACT_STEP || !allValid || !changed) return;
+    const t = window.setTimeout(continueFromContact, IDLE_MS);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contactKey, step, allValid, changed]);
@@ -105,7 +106,7 @@ const InstantForm = forwardRef<HTMLDivElement, { offer: string }>(function Insta
     setStep((s) => s + 1);
   }
 
-  const q = step > 0 && step <= QUESTIONS.length ? QUESTIONS[step - 1] : null;
+  const q = step >= 0 && step < QUESTIONS.length ? QUESTIONS[step] : null;
   const firstName = contact.full_name.trim().split(/\s+/)[0];
   const backBtn = (
     <button type="button" onClick={() => setStep((s) => s - 1)} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-pep-muted hover:text-pep-navy">
@@ -123,12 +124,26 @@ const InstantForm = forwardRef<HTMLDivElement, { offer: string }>(function Insta
       <input ref={honeypot} type="text" name="company_fax" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[10000px] h-0 w-0 opacity-0" />
 
       <div key={step} className="p-5 md:p-8 animate-fade-in">
-        {step === 0 && (
+        {q && (
+          <>
+            <h2 className="text-lg md:text-xl font-bold text-pep-navy text-center">{q.title}</h2>
+            <div className="mt-5 space-y-2.5">
+              {q.options.map((o) => (
+                <button key={o} type="button" onClick={() => answer(q, o)} className={`answer-pep ${answers[q.key] === o ? 'border-pep-gold bg-[#fdf3dc]' : ''}`}>
+                  {o}
+                </button>
+              ))}
+            </div>
+            {step > 0 && backBtn}
+          </>
+        )}
+
+        {step === CONTACT_STEP && (
           <form
             noValidate
             onSubmit={(e) => {
               e.preventDefault(); // Enter / "Next" on the phone keyboard
-              if (allValid) startQuestions();
+              if (allValid) continueFromContact();
               else setTouched({ full_name: true, phone: true, postal_code: true });
             }}
           >
@@ -170,21 +185,8 @@ const InstantForm = forwardRef<HTMLDivElement, { offer: string }>(function Insta
             <p className={`mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-pep-ok transition-opacity ${allValid && changed ? 'opacity-100' : 'opacity-0'}`} aria-live="polite">
               <Check className="w-4 h-4" /> {allValid && changed ? 'Got it! Loading your questions...' : ''}
             </p>
-          </form>
-        )}
-
-        {q && (
-          <>
-            <h2 className="text-lg md:text-xl font-bold text-pep-navy text-center">{q.title}</h2>
-            <div className="mt-5 space-y-2.5">
-              {q.options.map((o) => (
-                <button key={o} type="button" onClick={() => answer(q, o)} className={`answer-pep ${answers[q.key] === o ? 'border-pep-gold bg-[#fdf3dc]' : ''}`}>
-                  {o}
-                </button>
-              ))}
-            </div>
             {backBtn}
-          </>
+          </form>
         )}
 
         {step === EMAIL_STEP && (
