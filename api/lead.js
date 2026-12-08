@@ -1,5 +1,6 @@
 // Vercel serverless function: instant lead capture into Professional Edge Painting's GoHighLevel.
-// Called twice: once name/phone/ZIP are in (stage lead, contact only) and once every question is answered (stage complete).
+// The opt-in page posts once, after the questions, with stage "complete": contact and answers together.
+// stage "lead" is still accepted (contact only; answer fields blanked) so a partial save cannot write quiz answers.
 // Contacts are matched by phone, so each call updates the same contact. Nobody is disqualified.
 // Finished leads go to the GHL inbound webhook (no setup needed). Optional Vercel env vars for partial leads + tags:
 //   GHL_PRIVATE_TOKEN  - GHL Private Integration token (Contacts read/write) for the PEP sub-account
