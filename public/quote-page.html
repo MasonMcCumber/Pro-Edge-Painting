@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Get Your Free Painting Quote | Professional Edge Painting</title>
 <!-- The original GoHighLevel quote page, kept as-is. Leads still go to the GHL inbound webhook below. -->
-<link rel="icon" type="image/png" href="https://professionaledgepainting.com/photos/web/logo_mark.png">
+<link rel="icon" type="image/png" href="/photos/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&family=Ubuntu:wght@500;700&display=swap">
@@ -127,7 +127,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
 <div class="page">
   <header>
     <a class="logo" href="https://professionaledgepainting.com" aria-label="Professional Edge Painting home">
-      <img class="logo-mark" src="https://professionaledgepainting.com/photos/web/logo_mark.png" alt="">
+      <img class="logo-mark" src="/photos/logo.png" alt="">
       <span class="logo-words"><span class="logo-name">Professional Edge Painting</span><span class="logo-place">Brazos Valley, TX</span></span>
     </a>
   </header>
@@ -347,7 +347,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
   <script>
   (function () {
     // Same six before/after pairs as the original page.
-    var base = "https://professionaledgepainting.com/photos/web/";
+    var base = "/photos/";
     var pairs = [
       ["After_IMG_1873", "Before_IMG_1872", "Full exterior repaint, color change"],
       ["After_IMG_3281", "Before_IMG_3280", "Full paint exterior, remodel"],
@@ -358,8 +358,8 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
     ];
     document.getElementById("ba-grid").innerHTML = pairs.map(function (p) {
       return '<figure class="ba-card"><div class="ba" style="--pos:50%">' +
-        '<img src="' + base + p[0] + '.jpg" alt="After: ' + p[2] + '" loading="lazy" onerror="this.classList.add(\'ba-missing\')">' +
-        '<img class="ba-before" src="' + base + p[1] + '.jpg" alt="Before: ' + p[2] + '" loading="lazy" onerror="this.classList.add(\'ba-missing\')">' +
+        '<img src="' + base + p[0] + '.webp" alt="After: ' + p[2] + '" loading="lazy" onerror="this.classList.add(\'ba-missing\')">' +
+        '<img class="ba-before" src="' + base + p[1] + '.webp" alt="Before: ' + p[2] + '" loading="lazy" onerror="this.classList.add(\'ba-missing\')">' +
         '<span class="ba-tag ba-tag-b">Before</span><span class="ba-tag ba-tag-a">After</span>' +
         '<span class="ba-handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2b45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>' +
         '<span class="ba-hint">Drag to compare</span>' +
@@ -373,7 +373,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
   </script>
   <footer class="foot">
     <a class="logo" href="https://professionaledgepainting.com" aria-label="Professional Edge Painting home">
-      <img class="logo-mark" src="https://professionaledgepainting.com/photos/web/logo_mark.png" alt="">
+      <img class="logo-mark" src="/photos/logo.png" alt="">
       <span class="logo-words"><span class="logo-name">Professional Edge Painting</span><span class="logo-place">Brazos Valley, TX</span></span>
     </a>
     <a class="policy" href="https://professionaledgepainting.com/privacy-page/" target="_blank" rel="noopener">Privacy policy</a>

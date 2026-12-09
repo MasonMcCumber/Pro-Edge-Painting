@@ -3,7 +3,8 @@ import InstantForm from '@/components/InstantForm';
 import type { Offer } from '@/lib/offers';
 
 const SITE = 'https://professionaledgepainting.com';
-const LOGO = `${SITE}/photos/web/logo_mark.png`;
+// ponytail: photos self-hosted in public/photos; main site moved hosts and broke hotlinks
+const LOGO = '/photos/logo.png';
 
 // Before/after pairs from the main site.
 const RESULTS = [
@@ -32,8 +33,8 @@ function BeforeAfter({ before, after, caption }: (typeof RESULTS)[number]) {
   return (
     <figure className="m-0 overflow-hidden rounded-[10px] border border-pep-line bg-white">
       <div className="ba relative aspect-[4/5] select-none overflow-hidden" style={{ '--pos': `${pos}%` } as CSSProperties}>
-        <img src={`${SITE}/photos/web/${after}.jpg`} alt={`After: ${caption}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        <img src={`${SITE}/photos/web/${before}.jpg`} alt={`Before: ${caption}`} loading="lazy" className="ba-before absolute inset-0 h-full w-full object-cover" />
+        <img src={`/photos/${after}.webp`} alt={`After: ${caption}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={`/photos/${before}.webp`} alt={`Before: ${caption}`} loading="lazy" className="ba-before absolute inset-0 h-full w-full object-cover" />
         <span className="ba-tag left-2.5 bg-pep-navy/85">Before</span>
         <span className="ba-tag right-2.5 bg-[#1f6fd1]">After</span>
         <span className="ba-handle" aria-hidden>
